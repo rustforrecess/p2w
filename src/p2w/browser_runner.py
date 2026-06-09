@@ -294,9 +294,11 @@ def run_browser_wasm(wasm_bytes: bytes) -> dict:
         wasm_path = tmppath / "module.wasm"
         wasm_path.write_bytes(wasm_bytes)
 
-        # Run with Node.js
+        # Run with Node.js. --experimental-wasm-exnref: generated modules use the
+        # WASM exception-handling opcode (e.g. the `next` builtin's StopIteration
+        # try_table); Node 22 gates it behind this flag or instantiation fails.
         result = subprocess.run(
-            ["node", str(js_path), str(wasm_path)],
+            ["node", "--experimental-wasm-exnref", str(js_path), str(wasm_path)],
             capture_output=True,
             text=True,
             timeout=30,

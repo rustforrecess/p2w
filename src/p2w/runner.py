@@ -155,7 +155,9 @@ def wat_to_wasm(wat_code: str) -> bytes:
     Raises:
         subprocess.CalledProcessError: If wasm-tools fails.
     """
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".wat", delete=False) as wat_file:
+    with tempfile.NamedTemporaryFile(
+        mode="w", suffix=".wat", delete=False, encoding="utf-8"
+    ) as wat_file:
         wat_file.write(wat_code)
         wat_path = Path(wat_file.name)
 
@@ -196,7 +198,11 @@ def run_wasm(wasm_bytes: bytes) -> str:
 
     try:
         result = subprocess.run(
-            ["node", str(js_path), str(wasm_path)],
+            # --experimental-wasm-exnref: generated modules use the WASM
+            # exception-handling proposal (try_table/exnref, opcode 0x1f) — e.g.
+            # the `next` builtin's StopIteration handling. Node 22 gates that
+            # opcode behind this flag; without it instantiation fails.
+            ["node", "--experimental-wasm-exnref", str(js_path), str(wasm_path)],
             check=True,
             capture_output=True,
             text=True,

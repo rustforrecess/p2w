@@ -222,3 +222,18 @@ else:
         output = run_wat(wat)
         expected = run_python(source)
         assert output == expected
+
+    def test_runtime_utf8_and_exnref(self) -> None:
+        # Regression test for Windows UTF-8 WAT encoding + Node exnref flag.
+        # The WAT compiler generates comments that may contain non-ASCII chars
+        # (e.g., "±" for "approximately"). On Windows, if WAT is written with
+        # the platform's default encoding (cp1252), these become invalid UTF-8
+        # bytes that wasm-tools and Node reject. Also, the WASM exception-
+        # handling opcode (0x1f, used by the `next` builtin) requires Node's
+        # --experimental-wasm-exnref flag; without it, instantiation fails.
+        source = "print(2 + 3)"
+        wat = compile_to_wat(source)
+        # This calls run_wat() which triggers wat_to_wasm() (UTF-8 write +
+        # wasm-tools parse) and run_wasm() (Node with --experimental-wasm-exnref).
+        output = run_wat(wat)
+        assert output == "5\n"

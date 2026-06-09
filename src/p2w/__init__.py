@@ -86,7 +86,7 @@ def main() -> None:
         output = run_wat(wat_code)
         print(output, end="")
     elif args.output:
-        pathlib.Path(args.output).write_text(wat_code)
+        pathlib.Path(args.output).write_text(wat_code, encoding="utf-8")
         if args.verbose:
             print(f"Wrote {args.output}", file=sys.stderr)
     else:
