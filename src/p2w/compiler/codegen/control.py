@@ -807,6 +807,9 @@ def _compile_for_range(
     ctx.emitter.emit_loop_end()
     _emit_loop_blocks_end(orelse, ctx)
 
-    # Clear safe bounds after loop ends
+    # Clear safe bounds after loop ends. Use pop(): the entry is only recorded
+    # above when `safe_container in ctx.local_vars`, but `safe_container` can be
+    # truthy without having been recorded (e.g. range(len(x)) where x is a
+    # captured/closure variable, not a local) — del would then raise KeyError.
     if safe_container:
-        del ctx.safe_bounds[name]
+        ctx.safe_bounds.pop(name, None)

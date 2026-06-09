@@ -102,3 +102,17 @@ else:
         assert "if" in wat
         assert "else" in wat
         assert "end" in wat
+
+    def test_for_range_in_closure(self) -> None:
+        # Regression test for: for i in range(len(x)) where x is a captured
+        # variable inside a closure — was crashing with KeyError in safe_bounds
+        # cleanup because the entry was only conditionally recorded.
+        wat = compile_to_wat("""
+def make_render(names):
+    def render():
+        for i in range(len(names)):
+            pass
+    return render
+""")
+        assert "(module" in wat
+        # Just verify it compiles without crashing; the WAT will be valid.
